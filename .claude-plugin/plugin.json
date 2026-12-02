@@ -1,10 +1,20 @@
 {
   "name": "repo-metrics",
   "description": "Code-metrics dashboard for any git repo: development span, branch and merged-PR line counts, contributor report, lines of code by file type.",
-  "version": "1.0.0",
-  "author": { "name": "mdsami" },
+  "version": "1.1.0",
+  "author": {
+    "name": "mdsami"
+  },
   "homepage": "https://github.com/mdsami/repo-metrics",
   "repository": "https://github.com/mdsami/repo-metrics",
   "license": "MIT",
-  "keywords": ["git", "metrics", "loc", "contributors", "pull-requests", "dashboard"]
+  "keywords": [
+    "git",
+    "metrics",
+    "loc",
+    "contributors",
+    "pull-requests",
+    "dashboard"
+  ],
+  "icon": ".claude-plugin/icon.png"
 }

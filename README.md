@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".claude-plugin/icon.png" alt="repo-metrics icon" width="128" height="128">
+</p>
+
 # repo-metrics
 
 A Claude Code skill that builds a code-metrics dashboard for any git repository:
@@ -9,6 +13,54 @@ A Claude Code skill that builds a code-metrics dashboard for any git repository:
 - **Lines of code** by file type for each trunk
 
 Lockfiles, build output, source maps, images and fonts are left out of every line count.
+
+## Install
+
+Anyone can install it in Claude Code with:
+
+```
+/plugin install repo-metrics --marketplace mdsami/repo-metrics
+```
+
+On older versions of Claude Code (before 2.1.275), add the marketplace first:
+
+```
+/plugin marketplace add mdsami/repo-metrics
+/plugin install repo-metrics@mdsami-skills
+```
+
+Restart Claude Code if the skill doesn't appear straight away. To get later versions, run `/plugin marketplace update mdsami-skills`. To remove it, run `/plugin uninstall repo-metrics@mdsami-skills`.
+
+## Usage
+
+Open Claude Code inside the git repository you want to measure, then either type the command:
+
+```
+/repo-metrics
+```
+
+or ask in your own words, for example:
+
+- "Lines of code metrics for all branches and merged PRs, development span, contributor report"
+- "Who contributed most to this repo, and over what period?"
+- "How many branches are still unmerged, and how big are they?"
+
+Claude then:
+
+1. Fetches every remote branch (`git fetch --all --prune`).
+2. Finds the trunks: the default branch, plus any long-lived branch that most PRs target.
+3. Runs `collect.py`, then merges author names that share an email address into one person. It keeps people separate when unsure, and lists every merge it made.
+4. Pulls pull request data with `gh`.
+5. Builds the datasets with `build.py` and publishes a private dashboard to your claude.ai account.
+6. Replies with a short summary: the span, the trunks, the top contributors and the counting caveats.
+
+The dashboard is private until you share it from its Share menu. Its numbers are a snapshot; ask Claude to run it again for fresh numbers.
+
+Tips:
+
+- Name a second trunk yourself if you have one, for example "compare against `develop` too".
+- Mark bots and AI assistants so they aren't counted as people, for example "treat `renovate[bot]` as a bot".
+- For a single trunk, say so, and Claude drops the second-trunk parts of the page.
 
 ## Demo
 
@@ -29,23 +81,6 @@ Screenshots use made-up sample data for a fictional repo (`acme/sample-app`), no
 **Branches and lines of code**: every remote branch with its status filter, plus lines of code by file type for each trunk.
 
 ![Branches and lines of code](docs/screenshots/branches.png)
-
-## Install
-
-In Claude Code (2.1.275 or later):
-
-```
-/plugin install repo-metrics --marketplace mdsami/repo-metrics
-```
-
-On older versions, add the marketplace first:
-
-```
-/plugin marketplace add mdsami/repo-metrics
-/plugin install repo-metrics@mdsami-skills
-```
-
-Then, inside any repo, type `/repo-metrics` or ask for "LOC metrics for all branches and merged PRs, development span, contributor report".
 
 ## Requirements
 
