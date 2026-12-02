@@ -15,13 +15,13 @@ Lockfiles, build output, source maps, images and fonts are left out of every lin
 In Claude Code (2.1.275 or later):
 
 ```
-/plugin install repo-metrics --marketplace mdsami/claude-skill-repo-metrics
+/plugin install repo-metrics --marketplace mdsami/repo-metrics
 ```
 
 On older versions, add the marketplace first:
 
 ```
-/plugin marketplace add mdsami/claude-skill-repo-metrics
+/plugin marketplace add mdsami/repo-metrics
 /plugin install repo-metrics@mdsami-skills
 ```
 
