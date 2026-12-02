@@ -1,0 +1,44 @@
+# repo-metrics
+
+A Claude Code skill that builds a code-metrics dashboard for any git repository:
+
+- **Development span**: the first and last commit, active days, and commits per month
+- **Branches**: every remote branch, with its merge status and the lines changed since it split from its trunk
+- **Pull requests**: merged and closed counts, plus breakdowns by author and by target branch (via `gh`)
+- **Contributors**: commits, lines added and deleted, and active dates per person, with identity merging. AI assistants and bots are left out of the head count.
+- **Lines of code** by file type for each trunk
+
+Lockfiles, build output, source maps, images and fonts are left out of every line count.
+
+## Install
+
+```bash
+git clone https://github.com/mdsami/claude-skill-repo-metrics ~/.claude/skills/repo-metrics
+```
+
+Then, in Claude Code inside any repo, type `/repo-metrics` or ask for "LOC metrics for all branches and merged PRs, development span, contributor report".
+
+## Requirements
+
+- git, and Python 3.9 or later (standard library only)
+- `gh` CLI, signed in, for pull request data
+- To publish the dashboard: Claude Code with claude.ai artifacts. Without them, the JSON files and `index.html` stay in the output folder.
+
+## Run the scripts by hand
+
+```bash
+git fetch --all --prune
+python3 scripts/collect.py out --primary origin/main --secondary origin/develop
+gh pr list --state all --limit 1000 \
+  --json number,title,author,additions,deletions,changedFiles,state,mergedAt,createdAt,headRefName,baseRefName \
+  > out/prs.json
+python3 scripts/build.py out --repo-name owner/repo --ai-authors "Claude,dependabot[bot]"
+```
+
+Optional files:
+- `aliases.json`: `{"jdoe": "Jane Doe"}`, merges author-name variants into one person
+- `logins.json`: `{"jdoe-gh": "Jane Doe"}`, maps GitHub logins to those names
+
+## License
+
+MIT

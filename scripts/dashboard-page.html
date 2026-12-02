@@ -1,0 +1,402 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.hm { display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.hm h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.hm h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+.hm .lede { margin: var(--cds-gap-sm) 0 0; max-width: 70ch; color: var(--color-fg); line-height: 1.55; }
+.hm .sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; max-width: 75ch; line-height: 1.5; }
+.hm .num { font-variant-numeric: tabular-nums; }
+.hm .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+.hm .tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-xs); align-content: start; }
+.hm .tile .lab { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .03em; text-transform: uppercase; }
+.hm .tile .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.hm .tile .foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.hm section { display: grid; gap: var(--cds-gap-md); min-width: 0; }
+.hm .chart { position: relative; min-height: 220px; min-width: 0; }
+.hm .chart svg { display: block; width: 100%; }
+.hm .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.hm .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hm .tablewrap { overflow: auto; max-height: 520px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); min-width: 0; }
+.hm table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.hm th, .hm td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.hm th { position: sticky; top: 0; background: var(--color-panel); font-weight: var(--cds-font-weight-medium); z-index: 1; }
+.hm td.r, .hm th.r { text-align: right; }
+.hm td.add { color: var(--color-ok); }
+.hm td.del { color: var(--color-bad); }
+.hm td.wrap { white-space: normal; min-width: 220px; }
+.hm .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); }
+.hm .pill.open { color: var(--color-warn); border-color: currentColor; }
+.hm .pill.merged { color: var(--color-ok); border-color: currentColor; }
+.hm .pill.trunk { color: var(--color-fg); }
+.hm .row { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: end; justify-content: space-between; }
+.hm .row > div { min-width: 0; }
+.hm .legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.hm .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.hm .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-xl); }
+.hm details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.55; }
+.hm details summary { cursor: pointer; color: var(--color-fg); }
+.hm details ul { padding-left: 1.2em; margin: var(--cds-gap-sm) 0 0; max-width: 80ch; }
+.hm .err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+</style>
+
+<div class="hm">
+  <header id="top">
+    <h1>{{REPO}} Code Metrics</h1>
+    <p class="lede">Over <b class="num" data-draw="spanDays" data-source="overview" data-field="span_days" data-row="0">—</b> days, <b class="num" data-draw="contribCount" data-source="contributor_count">—</b> people made <b class="num" data-draw="commitCount" data-source="overview" data-field="commits" data-row="0">—</b> commits and merged <b class="num" data-draw="prCount" data-source="overview" data-field="prs_merged" data-row="0">—</b> pull requests. <code>{{SECONDARY}}</code> is <b class="num" data-draw="kAhead" data-source="overview" data-field="secondary_ahead" data-row="0">—</b> commits ahead of <code>{{PRIMARY}}</code>.</p>
+    <p class="sub">Snapshot of all remote branches of {{REPO_FULL}}, taken {{SNAPSHOT}}. Line counts leave out lockfiles, build output, images and tool folders.</p>
+  </header>
+
+  <div class="tiles" id="tiles">
+    <div class="tile" id="t-span"><span class="lab">Development span</span><span class="big" data-draw="spanDays2" data-source="overview" data-field="span_days" data-row="0">—</span><span class="foot"><span data-draw="firstCommit" data-source="overview" data-field="first_commit" data-row="0">—</span> to <span data-draw="lastCommit" data-source="overview" data-field="last_commit" data-row="0">—</span></span></div>
+    <div class="tile" id="t-contrib"><span class="lab">Contributors</span><span class="big" data-draw="contribCount2" data-source="contributor_count">—</span><span class="foot">people who committed · AI assistant commits not counted</span></div>
+    <div class="tile" id="t-active"><span class="lab">Days with commits</span><span class="big" data-draw="activeDays" data-source="overview" data-field="active_days" data-row="0">—</span><span class="foot">Last commit <span data-draw="idle" data-source="overview" data-field="days_since_last" data-row="0">—</span> days ago</span></div>
+    <div class="tile" id="t-loc-k"><span class="lab">Lines on {{SECONDARY}}</span><span class="big" data-draw="locK" data-source="overview" data-field="loc_secondary" data-row="0">—</span><span class="foot"><span data-draw="tsK" data-source="overview" data-field="ts_secondary" data-row="0">—</span> of them TypeScript</span></div>
+    <div class="tile" id="t-loc-m"><span class="lab">Lines on {{PRIMARY}}</span><span class="big" data-draw="locM" data-source="overview" data-field="loc_primary" data-row="0">—</span><span class="foot"><span data-draw="tsM" data-source="overview" data-field="ts_primary" data-row="0">—</span> TypeScript · last change <span data-draw="mainLast" data-source="overview" data-field="primary_last" data-row="0">—</span></span></div>
+    <div class="tile" id="t-branches"><span class="lab">Remote branches</span><span class="big" data-draw="branchCount" data-source="overview" data-field="branches" data-row="0">—</span><span class="foot"><span data-draw="openBranches" data-source="overview" data-field="open_branches" data-row="0">—</span> unmerged · <span data-draw="mergedBranches" data-source="overview" data-field="merged_branches" data-row="0">—</span> merged</span></div>
+    <div class="tile" id="t-prs"><span class="lab">Pull requests</span><span class="big" data-draw="prCount2" data-source="overview" data-field="prs_merged" data-row="0">—</span><span class="foot">merged · <span data-draw="prClosed" data-source="overview" data-field="prs_closed_unmerged" data-row="0">—</span> closed without merge</span></div>
+  </div>
+
+  <section id="activity">
+    <div>
+      <h2>Commits per month</h2>
+      <p class="sub">Non-merge commits across every remote branch, counted once each.</p>
+    </div>
+    <div class="chart" id="monthly-chart" data-source="monthly" data-draw="monthly"></div>
+  </section>
+
+  <section id="contributors">
+    <div>
+      <h2>Contributors</h2>
+      <p class="sub">Lines added and deleted in each person's own commits on any branch. Development span runs from their first commit to their last; active days are days with at least one commit.</p>
+    </div>
+    <div class="legend"><span><span class="sw" style="background: var(--color-ok)"></span>Lines added</span><span><span class="sw" style="background: var(--color-bad)"></span>Lines deleted</span></div>
+    <div class="chart" id="contrib-chart" data-source="contributors" data-draw="contribChart"></div>
+    <div class="tablewrap">
+      <table id="contrib-table" data-source="contributors" data-row-key="contributor">
+        <thead><tr>
+          <th data-field="contributor">Contributor</th>
+          <th class="r" data-field="commits">Commits</th>
+          <th class="r" data-field="added">Added</th>
+          <th class="r" data-field="deleted">Deleted</th>
+          <th class="r" data-field="net">Net</th>
+          <th data-field="first">First commit</th>
+          <th data-field="last">Last commit</th>
+          <th class="r" data-field="span_days">Span (days)</th>
+          <th class="r" data-field="active_days">Active days</th>
+          <th class="r" data-field="commits_on_primary">On {{PRIMARY}}</th>
+          <th class="r" data-field="commits_on_secondary">On {{SECONDARY}}</th>
+        </tr></thead>
+        <tbody data-draw="contribRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="prs">
+    <div>
+      <h2>Merged pull requests</h2>
+      <p class="sub">GitHub's own line counts. They include lockfiles, and sync PRs repeat code already counted in feature PRs, so these totals run higher than the unique code written.</p>
+    </div>
+    <div class="split">
+      <div class="tablewrap">
+        <table id="pr-author-table" data-source="pr_by_author" data-row-key="author">
+          <thead><tr>
+            <th data-field="author">Author</th>
+            <th class="r" data-field="prs">PRs merged</th>
+            <th class="r" data-field="additions">Added</th>
+            <th class="r" data-field="deletions">Deleted</th>
+            <th class="r" data-field="median_days_open">Median days open</th>
+          </tr></thead>
+          <tbody data-draw="prAuthorRows"></tbody>
+        </table>
+      </div>
+      <div class="tablewrap">
+        <table id="pr-base-table" data-source="pr_by_base" data-row-key="base">
+          <thead><tr>
+            <th data-field="base">Merged into</th>
+            <th class="r" data-field="prs">PRs</th>
+            <th class="r" data-field="additions">Added</th>
+            <th class="r" data-field="deletions">Deleted</th>
+          </tr></thead>
+          <tbody data-draw="prBaseRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table id="pr-table" data-source="prs" data-row-key="number">
+        <thead><tr>
+          <th class="r" data-field="number">#</th>
+          <th data-field="title">Title</th>
+          <th data-field="author">Author</th>
+          <th data-field="base">Into</th>
+          <th class="r" data-field="additions">Added</th>
+          <th class="r" data-field="deletions">Deleted</th>
+          <th class="r" data-field="files">Files</th>
+          <th data-field="merged">Merged</th>
+          <th class="r" data-field="days_open">Days open</th>
+        </tr></thead>
+        <tbody data-draw="prRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="branches">
+    <div class="row">
+      <div>
+        <h2>Branches</h2>
+        <p class="sub">Each branch is compared with the trunk it split from (<code>{{PRIMARY}}</code> or <code>{{SECONDARY}}</code>). Lines are the changes made on the branch since that split.</p>
+      </div>
+      <select class="dash-select" id="branch-filter" aria-label="Branch status">
+        <option value="">All branches</option>
+        <option value="open">Unmerged</option>
+        <option value="merged">Merged</option>
+        <option value="trunk">Trunks</option>
+      </select>
+    </div>
+    <div class="tablewrap">
+      <table id="branch-table" data-source="branches" data-row-key="branch">
+        <thead><tr>
+          <th data-field="branch">Branch</th>
+          <th data-field="status">Status</th>
+          <th data-field="base">Split from</th>
+          <th class="r" data-field="commits_ahead">Commits ahead</th>
+          <th class="r" data-field="added">Added</th>
+          <th class="r" data-field="deleted">Deleted</th>
+          <th class="r" data-field="files">Files</th>
+          <th data-field="first">First</th>
+          <th data-field="last">Last</th>
+          <th data-field="last_author">Last author</th>
+        </tr></thead>
+        <tbody data-draw="branchRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="loc">
+    <div>
+      <h2>Lines of code by file type</h2>
+      <p class="sub">Every text file in each trunk's current tree, blank lines and comments included.</p>
+    </div>
+    <div class="tablewrap">
+      <table id="loc-table" data-source="loc" data-row-key="ext">
+        <thead><tr>
+          <th data-field="ext">File type</th>
+          <th class="r" data-field="lines_secondary">Lines, {{SECONDARY}}</th>
+          <th class="r" data-field="files_secondary">Files, {{SECONDARY}}</th>
+          <th class="r" data-field="lines_primary">Lines, {{PRIMARY}}</th>
+          <th class="r" data-field="files_primary">Files, {{PRIMARY}}</th>
+        </tr></thead>
+        <tbody data-draw="locRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="notes">
+    <summary>How these numbers were counted</summary>
+    <ul>
+      <li>Commits are non-merge commits reachable from any remote branch, so a commit that appears on many branches counts once.</li>
+      <li>Identity merges: {{ALIAS_NOTE}}</li>
+      <li>Commits by AI assistants and bots ({{AI_NOTE}}) are left out of the contributor count, chart and table. They still count in the commit totals and monthly chart.</li>
+      <li>Lines added and deleted count every changed line, so rewrites and moved files inflate them. They measure activity, not finished code.</li>
+      <li>Excluded everywhere: yarn.lock, package-lock.json, dist and build output, source maps, images, fonts, .serena and graphify-out.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+window.hmFmt = {
+  int: d3.format(','),
+  short: (v) => Math.abs(v) >= 10000 ? d3.format('.3~s')(v).replace('G', 'B') : d3.format(',')(v),
+  date: (s) => s ? d3.utcFormat('%-d %b %Y')(d3.utcParse('%Y-%m-%d')(s)) : '—',
+  mon: (s) => d3.utcFormat('%b %Y')(d3.utcParse('%Y-%m')(s)),
+};
+window.hmBranchStatus = '';
+
+window.hmHuman = (r) => r.is_ai !== true;
+
+dash.calc('contributor_count', {
+  title: 'Contributor count',
+  description: 'Number of people with at least one commit, leaving out AI assistants and bots.',
+  inputs: ['contributors'],
+  fn: (contributors) => contributors.filter((c) => c.is_ai !== true).length,
+});
+['contribCount', 'contribCount2'].forEach((name) => dash.draw(name, (el) => {
+  const d = dash.data('contributor_count');
+  el.textContent = d.status === 'ok' && d.data != null ? d3.format(',')(d.data) : '—';
+}));
+
+dash.calc('pr_by_author', {
+  title: 'Merged PRs by author',
+  description: 'Merged pull requests grouped by author, with GitHub line counts summed and the median days from opening to merge.',
+  inputs: ['prs'],
+  fn: (prs) => d3.rollups(prs, (v) => ({
+    prs: v.length,
+    additions: d3.sum(v, (d) => +d.additions),
+    deletions: d3.sum(v, (d) => +d.deletions),
+    median_days_open: Math.round(d3.median(v, (d) => +d.days_open) * 10) / 10,
+  }), (d) => d.author).map(([author, s]) => ({author, ...s})).sort((a, b) => b.prs - a.prs),
+});
+
+dash.calc('pr_by_base', {
+  title: 'Merged PRs by target branch',
+  description: 'Merged pull requests grouped by the branch they were merged into.',
+  inputs: ['prs'],
+  fn: (prs) => d3.rollups(prs, (v) => ({
+    prs: v.length,
+    additions: d3.sum(v, (d) => +d.additions),
+    deletions: d3.sum(v, (d) => +d.deletions),
+  }), (d) => d.base).map(([base, s]) => ({base, ...s})).sort((a, b) => b.prs - a.prs),
+});
+
+// Overview figures
+const ov = [
+  ['spanDays', 'span_days', 'int'], ['spanDays2', 'span_days', 'int'], ['commitCount', 'commits', 'int'], ['prCount', 'prs_merged', 'int'], ['prCount2', 'prs_merged', 'int'],
+  ['kAhead', 'secondary_ahead', 'int'], ['firstCommit', 'first_commit', 'date'], ['lastCommit', 'last_commit', 'date'],
+  ['activeDays', 'active_days', 'int'], ['idle', 'days_since_last', 'int'], ['locK', 'loc_secondary', 'int'],
+  ['tsK', 'ts_secondary', 'int'], ['locM', 'loc_primary', 'int'], ['tsM', 'ts_primary', 'int'], ['mainLast', 'primary_last', 'date'],
+  ['branchCount', 'branches', 'int'], ['openBranches', 'open_branches', 'int'], ['mergedBranches', 'merged_branches', 'int'],
+  ['prClosed', 'prs_closed_unmerged', 'int'],
+];
+ov.forEach(([name, field, kind]) => dash.draw(name, (el) => {
+  const d = dash.data('overview');
+  el.textContent = d.status === 'ok' && d.data[0] ? window.hmFmt[kind](d.data[0][field]) : '—';
+}));
+
+function errRow(tbody, cols, msg) {
+  const tr = document.createElement('tr'); const td = document.createElement('td');
+  td.colSpan = cols; td.className = 'err'; td.textContent = msg; tr.append(td); tbody.replaceChildren(tr);
+}
+window.hmTable = function (tbody, src, cols, rowsFn, errMsg) {
+  const d = dash.data(src);
+  if (d.status === 'error') return errRow(tbody, cols.length, errMsg);
+  if (d.status !== 'ok') return tbody.replaceChildren();
+  const rows = rowsFn ? rowsFn(d.data) : d.data;
+  d3.select(tbody).selectAll('tr').data(rows).join('tr').each(function (r) {
+    d3.select(this).selectAll('td').data(cols).join('td')
+      .attr('class', (c) => c.cls || null)
+      .each(function (c) {
+        const v = r[c.f];
+        if (c.pill) { this.replaceChildren(); const s = document.createElement('span'); s.className = 'pill ' + v; s.textContent = c.pill[v] || v; this.append(s); }
+        else this.textContent = v == null || v === '' ? '—' : (c.fmt ? c.fmt(v) : v);
+      });
+  });
+};
+
+const F = window.hmFmt;
+dash.draw('contribRows', (tb) => window.hmTable(tb, 'contributors', [
+  {f: 'contributor'}, {f: 'commits', cls: 'r', fmt: F.int}, {f: 'added', cls: 'r add', fmt: F.int}, {f: 'deleted', cls: 'r del', fmt: F.int},
+  {f: 'net', cls: 'r', fmt: F.int}, {f: 'first', fmt: F.date}, {f: 'last', fmt: F.date}, {f: 'span_days', cls: 'r', fmt: F.int},
+  {f: 'active_days', cls: 'r', fmt: F.int}, {f: 'commits_on_primary', cls: 'r', fmt: F.int}, {f: 'commits_on_secondary', cls: 'r', fmt: F.int},
+], (rows) => rows.filter(window.hmHuman), 'Contributor data failed to load.'));
+
+dash.draw('prAuthorRows', (tb) => window.hmTable(tb, 'pr_by_author', [
+  {f: 'author'}, {f: 'prs', cls: 'r', fmt: F.int}, {f: 'additions', cls: 'r add', fmt: F.int}, {f: 'deletions', cls: 'r del', fmt: F.int}, {f: 'median_days_open', cls: 'r'},
+], null, 'Pull request data failed to load.'));
+
+dash.draw('prBaseRows', (tb) => window.hmTable(tb, 'pr_by_base', [
+  {f: 'base'}, {f: 'prs', cls: 'r', fmt: F.int}, {f: 'additions', cls: 'r add', fmt: F.int}, {f: 'deletions', cls: 'r del', fmt: F.int},
+], null, 'Pull request data failed to load.'));
+
+dash.draw('prRows', (tb) => window.hmTable(tb, 'prs', [
+  {f: 'number', cls: 'r'}, {f: 'title', cls: 'wrap'}, {f: 'author'}, {f: 'base'}, {f: 'additions', cls: 'r add', fmt: F.int},
+  {f: 'deletions', cls: 'r del', fmt: F.int}, {f: 'files', cls: 'r', fmt: F.int}, {f: 'merged', fmt: F.date}, {f: 'days_open', cls: 'r'},
+], null, 'Pull request data failed to load.'));
+
+dash.draw('branchRows', (tb) => window.hmTable(tb, 'branches', [
+  {f: 'branch'}, {f: 'status', pill: {open: 'Unmerged', merged: 'Merged', trunk: 'Trunk'}}, {f: 'base'},
+  {f: 'commits_ahead', cls: 'r', fmt: F.int}, {f: 'added', cls: 'r add', fmt: F.int}, {f: 'deleted', cls: 'r del', fmt: F.int},
+  {f: 'files', cls: 'r', fmt: F.int}, {f: 'first', fmt: F.date}, {f: 'last', fmt: F.date}, {f: 'last_author'},
+], (rows) => window.hmBranchStatus ? rows.filter((r) => r.status === window.hmBranchStatus) : rows, 'Branch data failed to load.'));
+
+dash.draw('locRows', (tb) => window.hmTable(tb, 'loc', [
+  {f: 'ext'}, {f: 'lines_secondary', cls: 'r', fmt: F.int}, {f: 'files_secondary', cls: 'r', fmt: F.int},
+  {f: 'lines_primary', cls: 'r', fmt: F.int}, {f: 'files_primary', cls: 'r', fmt: F.int},
+], (rows) => rows.filter((r) => +r.lines_secondary + +r.lines_primary > 0), 'Line count data failed to load.'));
+
+document.querySelectorAll('#branch-filter').forEach((sel) => sel.addEventListener('change', () => {
+  window.hmBranchStatus = sel.value; dash.draw('branchRows');
+}));
+</script>
+
+<script>
+// Monthly commits bar chart
+dash.draw('monthly', (el) => {
+  const d = dash.data('monthly');
+  if (d.status === 'error') { el.textContent = 'Monthly commit data failed to load.'; el.className = 'chart err'; return; }
+  if (d.status !== 'ok') { el.replaceChildren(); return; }
+  const rows = d.data.map((r) => ({month: r.month, commits: +r.commits}));
+  const W = el.clientWidth || 600, H = 240, m = {t: 18, r: 8, b: 28, l: 36};
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', 'Bar chart of commits per month over the whole history');
+  const x = d3.scaleBand().domain(rows.map((r) => r.month)).range([m.l, W - m.r]).padding(0.2);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.commits)]).nice().range([H - m.b, m.t]);
+  svg.append('g').selectAll('line').data(y.ticks(4)).join('line')
+    .attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('text').data(y.ticks(4)).join('text')
+    .attr('x', m.l - 6).attr('y', (v) => y(v) + 4).attr('text-anchor', 'end').text(d3.format(','));
+  const every = Math.ceil(rows.length / Math.max(2, Math.floor((W - m.l) / 70)));
+  svg.append('g').selectAll('text').data(rows.filter((r, i) => i % every === 0)).join('text')
+    .attr('x', (r) => x(r.month) + x.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle')
+    .text((r) => d3.utcFormat("%b '%y")(d3.utcParse('%Y-%m')(r.month)));
+  const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+  svg.append('g').selectAll('rect').data(rows).join('rect')
+    .attr('x', (r) => x(r.month)).attr('width', x.bandwidth())
+    .attr('y', (r) => y(r.commits)).attr('height', (r) => y(0) - y(r.commits))
+    .attr('rx', 2).style('fill', dash.colors[0])
+    .on('pointerenter pointermove', function (ev, r) {
+      const [px, py] = d3.pointer(ev, el);
+      tip.style('display', null).text(`${window.hmFmt.mon(r.month)}: ${d3.format(',')(r.commits)} commits`);
+      const tw = tip.node().offsetWidth;
+      tip.style('left', Math.min(Math.max(0, px - tw / 2), el.clientWidth - tw) + 'px').style('top', Math.max(0, py - 40) + 'px');
+    })
+    .on('pointerleave', () => tip.style('display', 'none'));
+  const peak = rows.reduce((a, b) => (b.commits > a.commits ? b : a));
+  svg.append('text').attr('x', x(peak.month) + x.bandwidth() / 2).attr('y', y(peak.commits) - 5)
+    .attr('text-anchor', 'middle').style('fill', 'var(--color-fg)').text(d3.format(',')(peak.commits));
+});
+
+// Contributors diverging bar chart: added to the right, deleted to the left
+dash.draw('contribChart', (el) => {
+  const d = dash.data('contributors');
+  if (d.status === 'error') { el.textContent = 'Contributor data failed to load.'; el.className = 'chart err'; return; }
+  if (d.status !== 'ok') { el.replaceChildren(); return; }
+  const rows = d.data.filter(window.hmHuman).map((r) => ({name: r.contributor, added: +r.added, deleted: +r.deleted, commits: +r.commits}))
+    .sort((a, b) => b.added - a.added);
+  const W = el.clientWidth || 600, rowH = 24, m = {t: 22, r: 50, b: 6};
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('role', 'img')
+    .attr('aria-label', 'Horizontal bars of lines added and deleted per contributor');
+  const probe = svg.append('g').selectAll('text').data(rows).join('text').text((r) => r.name);
+  const labelW = d3.max(probe.nodes(), (n) => n.getComputedTextLength()) || 100;
+  probe.remove();
+  const l = Math.min(labelW + 12, W * 0.35);
+  const H = m.t + rows.length * rowH + m.b;
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  const sx = d3.scaleLinear().domain([-d3.max(rows, (r) => r.deleted), d3.max(rows, (r) => r.added)]).range([l, W - m.r]);
+  const zero = sx(0);
+  const x = (v) => sx(v) - zero;
+  const y = d3.scaleBand().domain(rows.map((r) => r.name)).range([m.t, H - m.b]).padding(0.25);
+  svg.append('line').attr('x1', zero).attr('x2', zero).attr('y1', m.t - 4).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+  svg.append('text').attr('x', zero + 4).attr('y', 12).text('added →');
+  svg.append('text').attr('x', zero - 4).attr('y', 12).attr('text-anchor', 'end').text('← deleted');
+  const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+  const g = svg.append('g').selectAll('g').data(rows).join('g');
+  g.append('text').attr('x', l - 8).attr('y', (r) => y(r.name) + y.bandwidth() / 2 + 4).attr('text-anchor', 'end')
+    .style('fill', 'var(--color-fg)').text((r) => r.name);
+  g.append('rect').attr('x', zero).attr('y', (r) => y(r.name)).attr('height', y.bandwidth())
+    .attr('width', (r) => Math.max(1, x(r.added))).attr('rx', 2).style('fill', 'var(--color-ok)');
+  g.append('rect').attr('x', (r) => zero - Math.max(1, x(r.deleted))).attr('y', (r) => y(r.name)).attr('height', y.bandwidth())
+    .attr('width', (r) => Math.max(1, x(r.deleted))).attr('rx', 2).style('fill', 'var(--color-bad)');
+  g.append('text').attr('x', (r) => zero + x(r.added) + 4).attr('y', (r) => y(r.name) + y.bandwidth() / 2 + 4)
+    .text((r) => window.hmFmt.short(r.added));
+  g.append('rect').attr('x', 0).attr('width', W).attr('y', (r) => y(r.name)).attr('height', y.bandwidth()).style('fill', 'transparent')
+    .on('pointerenter pointermove', function (ev, r) {
+      const [px, py] = d3.pointer(ev, el);
+      tip.style('display', null).text(`${r.name}: +${d3.format(',')(r.added)} / −${d3.format(',')(r.deleted)} lines, ${d3.format(',')(r.commits)} commits`);
+      const tw = tip.node().offsetWidth;
+      tip.style('left', Math.min(Math.max(0, px - tw / 2), el.clientWidth - tw) + 'px').style('top', Math.max(0, py - 40) + 'px');
+    })
+    .on('pointerleave', () => tip.style('display', 'none'));
+});
+</script>
