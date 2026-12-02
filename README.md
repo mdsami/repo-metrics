@@ -10,6 +10,26 @@ A Claude Code skill that builds a code-metrics dashboard for any git repository:
 
 Lockfiles, build output, source maps, images and fonts are left out of every line count.
 
+## Demo
+
+Screenshots use made-up sample data for a fictional repo (`acme/sample-app`), not a real project.
+
+**Overview**: development span, contributor count, active days, lines per trunk, branch and PR counts, and commits per month.
+
+![Overview](docs/screenshots/overview.png)
+
+**Contributors**: lines added and deleted per person, with each person's span and active days. AI assistants and bots are left out.
+
+![Contributors](docs/screenshots/contributors.png)
+
+**Merged pull requests**: by author, by target branch, and every merged PR.
+
+![Merged pull requests](docs/screenshots/prs.png)
+
+**Branches and lines of code**: every remote branch with its status filter, plus lines of code by file type for each trunk.
+
+![Branches and lines of code](docs/screenshots/branches.png)
+
 ## Install
 
 In Claude Code (2.1.275 or later):
