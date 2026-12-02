@@ -43,17 +43,14 @@ Build a code-metrics report for the current git repository, covering every remot
 
 10. **Reply.** In the terminal, give a short summary: the span, the trunks, the contributor table, and the counting caveats.
 
-## Scripts
+## How to collect the data
 
-The scripts live in `scripts/`, next to this file. Write their output to the session's scratchpad.
+The plugin ships no scripts. Write short Python scripts of your own in the session's scratchpad (standard library only) and run them there, not in the user's repo.
 
-1. Run `python3 scripts/collect.py OUT --primary origin/main [--secondary origin/<trunk>] [--aliases aliases.json]`.
-   - Run it from inside the repo, or pass `--repo PATH`.
-   - Run it once without `--aliases`, look at the author names, then write `aliases.json` (`{"name variant": "canonical name"}`) and run it again.
-2. Run `gh pr list ... > OUT/prs.json`, using the command in step 8.
-3. Run `python3 scripts/build.py OUT --repo-name owner/repo [--logins logins.json] [--ai-authors "Claude,dependabot[bot]"] [--alias-note "..."]`.
-   - It writes six `{rows, meta}` dataset files and `index.html`.
-   - It also writes `index_doc.json` (`{"text": page}`), ready to send as the dashboard's `files/index.html` document.
-4. Upload the six JSON files as assets. Then write `dash/meta`, one `datasets/<id>` per file (kind `file`, format `json`, `fixed: true`) and `files/index.html` in one batch.
+- **Branches, contributors and months:** read `git log --remotes=origin --no-merges --numstat --format=@@%an|%cs` once, and run `git diff --numstat base...branch` for each branch. Skip excluded paths on every numstat line.
+- **Lines of code:** list each trunk's files with `git ls-tree -r --name-only <trunk>`. Read their contents in one `git cat-file --batch` call, and count newlines in the files that contain no NUL byte.
+- **Identity merges:** first list the distinct `%an <%ae>` pairs, then build a name-to-canonical-name map from shared emails and noreply IDs.
+- **Datasets:** write six JSON files, each `{rows, meta}`: overview (one row), contributors (with an `is_ai` flag), monthly, branches, prs and loc. Put the script's own text in `meta` so readers can check how each number was made.
+- **Dashboard:** upload the six files as assets. Then write `dash/meta`, one `datasets/<id>` per file (kind `file`, format `json`, `fixed: true`) and `files/index.html` in one batch.
 
-`scripts/dashboard-page.html` is the page template. `build.py` fills in its `{{PLACEHOLDERS}}`. When a repo has only one trunk, drop the second-trunk sentence, tile and columns from it.
+For a repo with only one trunk, leave out the second-trunk sentence, card and columns.

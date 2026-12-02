@@ -7,9 +7,9 @@
   "plugins": [
     {
       "name": "repo-metrics",
-      "source": "./",
+      "source": "./plugin",
       "description": "Code-metrics dashboard for any git repo: development span, branch and merged-PR line counts, contributor report, lines of code by file type.",
-      "version": "1.1.0"
+      "version": "1.2.0"
     }
   ]
 }

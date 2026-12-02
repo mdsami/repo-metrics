@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".claude-plugin/icon.png" alt="repo-metrics icon" width="128" height="128">
+  <img src="plugin/.claude-plugin/icon.png" alt="repo-metrics icon" width="128" height="128">
 </p>
 
 # repo-metrics
@@ -90,13 +90,16 @@ Screenshots use made-up sample data for a fictional repo (`acme/sample-app`), no
 
 ## Run the scripts by hand
 
+The plugin itself contains only the skill. The optional helper scripts sit in `scripts/` at the top of this repository; Claude writes its own scripts when it runs the skill.
+
+
 ```bash
 git fetch --all --prune
-python3 skills/repo-metrics/scripts/collect.py out --primary origin/main --secondary origin/develop
+python3 scripts/collect.py out --primary origin/main --secondary origin/develop
 gh pr list --state all --limit 1000 \
   --json number,title,author,additions,deletions,changedFiles,state,mergedAt,createdAt,headRefName,baseRefName \
   > out/prs.json
-python3 skills/repo-metrics/scripts/build.py out --repo-name owner/repo --ai-authors "Claude,dependabot[bot]"
+python3 scripts/build.py out --repo-name owner/repo --ai-authors "Claude,dependabot[bot]"
 ```
 
 Optional files:
