@@ -16,5 +16,7 @@
     "pull-requests",
     "dashboard"
   ],
-  "icon": ".claude-plugin/icon.png"
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://github.com/mdsami/repo-metrics/blob/main/plugin/PRIVACY.md",
+  "supportUrl": "https://github.com/mdsami/repo-metrics/issues"
 }
