@@ -1,0 +1,15 @@
+{
+  "name": "mdsami-skills",
+  "description": "Claude Code plugins by mdsami.",
+  "owner": {
+    "name": "mdsami"
+  },
+  "plugins": [
+    {
+      "name": "repo-metrics",
+      "source": "./",
+      "description": "Code-metrics dashboard for any git repo: development span, branch and merged-PR line counts, contributor report, lines of code by file type.",
+      "version": "1.0.0"
+    }
+  ]
+}

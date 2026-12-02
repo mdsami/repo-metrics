@@ -12,11 +12,20 @@ Lockfiles, build output, source maps, images and fonts are left out of every lin
 
 ## Install
 
-```bash
-git clone https://github.com/mdsami/claude-skill-repo-metrics ~/.claude/skills/repo-metrics
+In Claude Code (2.1.275 or later):
+
+```
+/plugin install repo-metrics --marketplace mdsami/claude-skill-repo-metrics
 ```
 
-Then, in Claude Code inside any repo, type `/repo-metrics` or ask for "LOC metrics for all branches and merged PRs, development span, contributor report".
+On older versions, add the marketplace first:
+
+```
+/plugin marketplace add mdsami/claude-skill-repo-metrics
+/plugin install repo-metrics@mdsami-skills
+```
+
+Then, inside any repo, type `/repo-metrics` or ask for "LOC metrics for all branches and merged PRs, development span, contributor report".
 
 ## Requirements
 
@@ -28,11 +37,11 @@ Then, in Claude Code inside any repo, type `/repo-metrics` or ask for "LOC metri
 
 ```bash
 git fetch --all --prune
-python3 scripts/collect.py out --primary origin/main --secondary origin/develop
+python3 skills/repo-metrics/scripts/collect.py out --primary origin/main --secondary origin/develop
 gh pr list --state all --limit 1000 \
   --json number,title,author,additions,deletions,changedFiles,state,mergedAt,createdAt,headRefName,baseRefName \
   > out/prs.json
-python3 scripts/build.py out --repo-name owner/repo --ai-authors "Claude,dependabot[bot]"
+python3 skills/repo-metrics/scripts/build.py out --repo-name owner/repo --ai-authors "Claude,dependabot[bot]"
 ```
 
 Optional files:
